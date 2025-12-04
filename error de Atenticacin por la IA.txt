@@ -1,0 +1,173 @@
+</html> y el siguiente mensaje de error: 
+ Fatal error: Uncaught Error: Class "Autenticacion" not found in C:\xampp\htdocs\tpretrojuegosV14\admin\index.php:47
+  Stack trace: #0 {main} thrown in C:\xampp\htdocs\tpretrojuegosV14\admin\index.php on line 47,
+  no entiendo por que no lo encuentra y solucionar el error
+ChatGPT Plus
+
+Buen diagnóstico — sí, entendiste bien por qué falla: PHP no puede encontrar la clase Autenticacion en el momento en que
+ la instancias con (new Autenticacion())->verify();. Ahora te explico por qué pasa exactamente, cómo arreglarlo ya y te
+  doy código listo para copiar/pegar (autoload robusto, corrección del include de vistas, y pruebas).
+
+¿Por qué pasa el error Class "Autenticacion" not found?
+
+Porque cuando index.php llega a new Autenticacion() la definición de la clase no fue cargada todavía. Esto sucede por 
+3 causas habituales (y la tuya muy probablemente es una de estas):
+
+functions/autoload.php no está incluyendo (ni autoloading) la clase Autenticacion.
+
+El archivo que contiene la clase no existe en la ruta esperada (p. ej. no hay class/Autenticacion.php o está con otro 
+nombre/ mayúsculas).
+
+El archivo de clase tiene un error (por ejemplo no empieza con <?php) y por eso la clase no se declara.
+
+En tus archivos veo que hacés require_once "../functions/autoload.php"; desde admin/index.php — eso está bien si 
+autoload.php realmente carga (o autoload registra) la clase desde la carpeta class/. Si no, obtendrás exactamente ese
+ fatal error.
+
+Solución recomendada (lo que pegarás y probás ahora)
+1) functions/autoload.php — reemplazá por este autoloader robusto
+
+Crea o reemplaza functions/autoload.php con el siguiente contenido. Está diseñado para funcionar desde admin/index.php
+ que hace require_once "../functions/autoload.php"; y busca clases en ../class/.
+
+<?php
+// functions/autoload.php
+
+// (Opcional en dev) Mostrar errores
+// ini_set('display_errors', 1);
+// error_reporting(E_ALL);
+
+// Iniciar sesión si no está iniciada
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Autoload: busca en carpetas conocidas y soporta variantes de nombre
+spl_autoload_register(function ($class) {
+    // Directorio base del proyecto (uno arriba de functions/)
+    $baseDir = __DIR__ . '/../';
+
+    // Carpetas donde buscar clases
+    $paths = [
+        $baseDir . 'class/',
+        $baseDir . 'models/',
+        $baseDir . 'lib/',
+    ];
+
+    // Candidatos de nombres de archivo
+    $candidates = [
+        $class . '.php',
+        ucfirst($class) . '.php',
+        strtolower($class) . '.php',
+    ];
+
+    foreach ($paths as $path) {
+        foreach ($candidates as $file) {
+            $full = $path . $file;
+            if (file_exists($full)) {
+                require_once $full;
+                return;
+            }
+        }
+    }
+
+    // opcional: registrar en log que no encontró la clase
+    // error_log("Autoload: no se encontró la clase $class");
+});
+
+
+Por qué: usa rutas absolutas relativas a functions/ (con __DIR__) y spl_autoload_register cargará automáticamente
+ Autenticacion la primera vez que la instancies.
+
+2) Verificá que el archivo de clase exista y esté correcto
+
+Asegurate de que exista exactamente uno de estos archivos (mejor Autenticacion.php) dentro de la carpeta class/:
+
+proyecto/
+  admin/index.php
+  functions/autoload.php
+  class/Autenticacion.php   <-- debe existir
+
+
+El archivo class/Autenticacion.php debe comenzar así:
+
+<?php
+class Autenticacion {
+    // métodos: log_in, log_out, verify...
+}
+
+
+Cosas a revisar dentro del archivo de la clase:
+
+Que el <?php esté bien (no ?php).
+
+Que la clase se llame exactamente Autenticacion.
+
+Que no haya errores de sintaxis (puedes testear en CLI: php -l class/Autenticacion.php).
+
+3) Corregí la inclusión de vistas en index.php
+
+La línea que tenés ahora:
+
+require file_exists("views/$vista.php")  ? "views/$vista.php" : "views/404.php" ;
+
+
+no hace lo que esperás. Reemplázala por esto (usa rutas absolutas relativas al archivo actual):
+
+if (file_exists(__DIR__ . "/views/$vista.php")) {
+    require __DIR__ . "/views/$vista.php";
+} else {
+    require __DIR__ . "/views/404.php";
+}
+
+
+Así evitas problemas con rutas relativas y la vista se incluirá correctamente.
+
+4) (Opcional, temporal) Carga directa para probar
+
+Si querés probar rápido y confirmar que el problema son las rutas/autoload, pon temporalmente justo después del 
+require_once "../functions/autoload.php"; en admin/index.php:
+
+// Carga directa y temporal (solo para pruebas)
+require_once __DIR__ . '/../class/Autenticacion.php';
+require_once __DIR__ . '/../class/Alerta.php';
+
+
+Si con esto deja de saltar el error, queda claro que el autoload no estaba encontrando esos archivos. 
+No dejes esto así en producción; mejor arreglar el autoload.
+
+5) Pasos ordenados para aplicar y probar (hazlo ahora)
+
+Pegá el contenido del autoload que te di en functions/autoload.php.
+
+Verificá que class/Autenticacion.php y class/Alerta.php existan y comencen con <?php y declaren class Autenticacion y
+ class Alerta.
+
+Reemplazá la inclusión de vistas en index.php por el snippet con file_exists(__DIR__ ...).
+
+Reiniciá Apache/XAMPP.
+
+Accedé a admin/index.php en el navegador.
+
+Si aparece otro error, habilitá temporalmente errores al principio de admin/index.php:
+
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
+
+y copiame el mensaje si aparece otro issue.
+
+6) Explicación corta y final (para que la uses cuando tu profesor pregunte)
+
+PHP necesita la definición de cualquier clase antes de instanciarla.
+
+require_once "../functions/autoload.php"; debe registrar un autoload o incluir manualmente los archivos .php con las
+ clases. Si no lo hace o las rutas son incorrectas, verás Class "X" not found.
+
+La solución correcta es usar spl_autoload_register con rutas basadas en __DIR__ y asegurarse de que los archivos de 
+clase estén bien nombrados y no tengan errores de sintaxis.
+
+Si querés, te doy ahora (en el mismo mensaje) el contenido exacto que debería tener class/Autenticacion.php y 
+class/Alerta.php (listos para pegar) para que copies/pegues y pruebes. ¿Querés que los deje listos aquí?
+
+ChatGPT puede cometer errores. Considera verificar la información impo

@@ -1,0 +1,21 @@
+
+
+        class {
+            background-color: #61a5c2; /* Celeste intermedio */
+           
+        }
+
+       
+
+            .card-body {
+               /* background-color: #ffe6f5; /* Rosado claro */
+                 background-color: rgb(0, 255, 34); /* Rosado claro */
+                 border-radius: 10px;
+                    padding: 8px;
+                }
+
+                 /*   .card p.text-primary {
+    background-color: #ffe6f0;
+    margin: 0;
+    padding: 8px;
+}*/

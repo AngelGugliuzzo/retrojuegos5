@@ -1,0 +1,96 @@
+Perfecto, no necesitás “llamarlos raro” en CSS: Bootstrap ya te da todas las clases para engancharte fácil. Tus elementos clave son:
+
+La card completa → .card
+
+La imagen → .card-img-top
+
+El contenido del texto → .card-body
+
+El texto de abajo → el <p class="text-primary">
+
+Te dejo la solución más limpia y profesional, lista para pegar.
+
+✅ OPCIÓN 1 — Fondo rosa a TODO el card (imagen + textos)
+
+👉 Esta es la mejor opción y la más simple
+
+🔹 CSS (estilos2.css)
+.card {
+    background-color: #ffe6f0; /* Rosado claro */
+    border-radius: 10px;
+    padding: 8px;
+}
+
+
+✅ Esto automáticamente pone fondo rosa:
+
+A la imagen
+
+Al texto
+
+A toda la tarjeta
+
+No hace falta tocar el HTML.
+
+✅ OPCIÓN 2 — Solo fondo rosa a imagen y zona de texto (por separado)
+
+Si querés controlar cada parte:
+
+🔹 CSS
+.card-img-top {
+    background-color: #ffe6f0;
+    padding: 10px;
+}
+
+.card-body {
+    background-color: #ffe6f0;
+}
+
+.card p.text-primary {
+    background-color: #ffe6f0;
+    margin: 0;
+    padding: 8px;
+}
+
+✅ OPCIÓN 3 — Fondo rosa SOLO a las fotos (sin tocar textos)
+.card-img-top {
+    background-color: #ffe6f0;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+✅ TU CÓDIGO YA ESTÁ BIEN (no hace falta modificarlo)
+
+Tu HTML está perfecto así:
+
+<img height="400px" src="<?= $conso->getImagen() ?>" class="card-img-top" alt="">
+
+
+Y el texto:
+
+<div class="card-body"></div>
+
+<p class="text-primary">
+    <b><?= $conso->getMarca() ?> : <?= $conso->getDescripcion() ?></b>
+</p>
+
+
+Bootstrap ya los identifica con esas clases → solo con CSS se soluciona todo ✅
+
+✅ RECOMENDACIÓN FINAL (la que yo usaría)
+
+Pegá solo esto y ya lo resolvés completo:
+
+.card {
+    background-color: #ffe6f0;
+    border-radius: 12px;
+}
+
+
+Si querés, en el próximo mensaje te lo dejo con:
+✅ animación hover
+✅ sombra
+✅ zoom suave de imagen
+✅ efecto profesional de e-commerce
+
+Decime si lo querés más minimalista, gamer o comercial 🎮💼
